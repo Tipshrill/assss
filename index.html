@@ -1,44 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>requestAnimationFrame Animation</title>
-    <style>
-        #box {
-            
-            width: 50px;
-            height: 50px;
-            background-color: dodgerblue;
-            position: relative;
-            left: 200px;
-            top: 0;
-        }
-    </style>
-</head>
-<body>
-    <div id="box"></div>
+import 'package:jaspr/jaspr.dart';
+import 'package:jaspr_router/jaspr_router.dart';
 
-    <script>
-        const box = document.getElementById('box');
-        let position = 0;
-        let direction = 1; // 1 for right, -1 for left
+class App extends StatelessComponent {
+  const App({super.key});
 
-        function animate() {
-            position += 2 * direction; // Move 2 pixels per frame
+  @override
+  Component build(BuildContext context) {
+    return Router(
+      routes: [
+        Route(path: '/', title: 'Home', builder: (context, state) => const HomePage()),
+        Route(path: '/counter', title: 'Counter', builder: (context, state) => const CounterPage()),
+      ],
+    );
+  }
+}
 
-            if (position > window.innerWidth - 20) {
-                direction = -1; // Change direction to left
-            } else if (position < 0) {
-                direction = 1; // Change direction to right
-            }
+class HomePage extends StatelessComponent {
+  const HomePage({super.key});
 
-            box.style.top= position + 'px';
+  @override
+  Component build(BuildContext context) {
+    return div([
+      h1([text('Welcome to Jaspr SPA')]),
+      // Navigates without a full page reload
+      Link(to: '/counter', child: text('Go to Counter')),
+    ]);
+  }
+}
 
-            requestAnimationFrame(animate); // Schedule the next frame
-        }
+class CounterPage extends StatefulComponent {
+  const CounterPage({super.key});
 
-        requestAnimationFrame(animate); // Start the animation
-    </script>
-</body>
-</html>
+  @override
+  State<CounterPage> createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  int count = 0;
+
+  @override
+  Component build(BuildContext context) {
+    return div([
+      p([text('Count: $count')]),
+      button(
+        onClick: () => setState(() => count++),
+        [text('Increment')],
+      ),
+    ]);
+  }
+}
