@@ -1,51 +1,1180 @@
-import 'package:jaspr/jaspr.dart';
-import 'package:jaspr_router/jaspr_router.dart';
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonPulse | Interactive Animated Portfolio</title>
+    <!-- Tailwind CSS CDN for rapid responsive layout & utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp UI & social icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-class App extends StatelessComponent {
-  const App({super.key});
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
-  @override
-  Component build(BuildContext context) {
-    return Router(
-      routes: [
-        Route(path: '/', title: 'Home', builder: (context, state) => const HomePage()),
-        Route(path: '/counter', title: 'Counter', builder: (context, state) => const CounterPage()),
-      ],
-    );
-  }
-}
+    <style>
+        /* Dynamic Theme Variables controlled by the Interactive Control Panel */
+        :root {
+            --accent-primary: #00f2fe;
+            --accent-secondary: #4facfe;
+            --accent-glow: rgba(0, 242, 254, 0.45);
+            --bg-dark: #070913;
+            --card-bg: rgba(17, 22, 42, 0.65);
+        }
 
-class HomePage extends StatelessComponent {
-  const HomePage({super.key});
+        /* Theme Presets */
+        [data-theme="cyber"] {
+            --accent-primary: #00f2fe;
+            --accent-secondary: #4facfe;
+            --accent-glow: rgba(0, 242, 254, 0.45);
+        }
 
-  @override
-  Component build(BuildContext context) {
-    return div([
-      h1([text('Welcome to Jaspr SPA')]),
-      // Navigates without a full page reload
-      Link(to: '/counter', child: text('Go to Counter')),
-    ]);
-  }
-}
+        [data-theme="synthwave"] {
+            --accent-primary: #ff007f;
+            --accent-secondary: #7928ca;
+            --accent-glow: rgba(255, 0, 127, 0.45);
+        }
 
-class CounterPage extends StatefulComponent {
-  const CounterPage({super.key});
+        [data-theme="emerald"] {
+            --accent-primary: #00f5a0;
+            --accent-secondary: #00d9f5;
+            --accent-glow: rgba(0, 245, 160, 0.45);
+        }
 
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
+        [data-theme="solar"] {
+            --accent-primary: #f6d365;
+            --accent-secondary: #fda085;
+            --accent-glow: rgba(253, 160, 133, 0.45);
+        }
 
-class _CounterPageState extends State<CounterPage> {
-  int count = 0;
+        body {
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
 
-  @override
-  Component build(BuildContext context) {
-    return div([
-      p([text('Count: $count')]),
-      button(
-        onClick: () => setState(() => count++),
-        [text('Increment')],
-      ),
-    ]);
-  }
-}
+        /* Fullscreen Interactive Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Ambient Glowing Background Blobs */
+        .ambient-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.25;
+            z-index: -2;
+            pointer-events: none;
+            transition: background 0.8s ease;
+            animation: floatBlob 14s infinite alternate ease-in-out;
+        }
+
+        .blob-1 {
+            width: 420px;
+            height: 420px;
+            top: -100px;
+            left: -100px;
+            background: var(--accent-primary);
+        }
+
+        .blob-2 {
+            width: 380px;
+            height: 380px;
+            bottom: 5%;
+            right: -80px;
+            background: var(--accent-secondary);
+            animation-delay: -5s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 60px) scale(1.15); }
+        }
+
+        /* Gradient Typography & Accents */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bg-gradient-accent {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .glow-btn {
+            box-shadow: 0 0 22px var(--accent-glow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .glow-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 34px var(--accent-glow);
+        }
+
+        /* Glassmorphism Cards & Navbar */
+        .glass-nav {
+            background: rgba(7, 9, 19, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .glass-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 12px 35px -10px var(--accent-glow);
+        }
+
+        /* 3D Tilt Perspective Wrapper */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* Typing Cursor Animation */
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.1em;
+            background-color: var(--accent-primary);
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Animated Skill Progress Bar */
+        .skill-fill {
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Floating Animation for Hero Visual */
+        .float-slow {
+            animation: floatY 5s ease-in-out infinite;
+        }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-14px); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+    </style>
+</head>
+<body data-theme="cyber" class="antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Interactive Starfield & Network Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Ambient Glow Blobs -->
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+
+    <!-- Sticky Glassmorphism Navbar -->
+    <header class="glass-nav fixed top-0 left-0 right-0 z-40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Brand Logo -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-accent flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg group-hover:rotate-12 transition-transform">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-tight text-white">
+                        DEV<span class="text-gradient">PULSE</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-sm font-medium text-slate-300 hover:text-white transition-colors">Home</a>
+                    <a href="#projects" class="nav-link text-sm font-medium text-slate-300 hover:text-white transition-colors">Projects</a>
+                    <a href="#skills" class="nav-link text-sm font-medium text-slate-300 hover:text-white transition-colors">Skills</a>
+                    <a href="#contact" class="nav-link text-sm font-medium text-slate-300 hover:text-white transition-colors">Contact</a>
+                </nav>
+
+                <!-- Action Buttons (Theme Studio Toggle + Mobile Menu) -->
+                <div class="flex items-center gap-3">
+                    <button id="toggle-studio-btn" aria-label="Customize Animation & Theme"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl glass-card text-xs sm:text-sm font-medium text-slate-200 hover:text-white cursor-pointer">
+                        <i class="fa-solid fa-sliders text-gradient"></i>
+                        <span class="hidden sm:inline">FX Studio</span>
+                    </button>
+
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+                        class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-accent text-slate-950 font-semibold text-sm glow-btn">
+                        <i class="fa-brands fa-github text-base"></i>
+                        <span>GitHub</span>
+                    </a>
+
+                    <!-- Mobile Hamburger Button -->
+                    <button id="mobile-menu-btn" aria-label="Open Navigation Menu"
+                        class="md:hidden p-2.5 rounded-xl glass-card text-slate-200 hover:text-white">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden glass-nav border-t border-white/10 px-4 pt-3 pb-5 space-y-2">
+            <a href="#home" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Home</a>
+            <a href="#projects" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Projects</a>
+            <a href="#skills" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Skills</a>
+            <a href="#contact" class="mobile-link block px-4 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Contact</a>
+        </div>
+    </header>
+
+    <!-- Floating Interactive Theme & Animation Control Drawer -->
+    <aside id="fx-studio-panel"
+        class="fixed top-20 right-4 sm:right-6 z-50 w-72 sm:w-80 glass-card rounded-2xl p-5 shadow-2xl border border-white/15 transform transition-all duration-300 scale-95 opacity-0 pointer-events-none">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-gradient"></i> Live FX Controls
+            </h3>
+            <button id="close-studio-btn" class="text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Accent Color Selector -->
+        <div class="mb-4">
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Neon Accent Theme</label>
+            <div class="grid grid-cols-4 gap-2">
+                <button data-set-theme="cyber" class="theme-swatch h-9 rounded-xl border-2 border-white flex items-center justify-center bg-gradient-to-tr from-[#00f2fe] to-[#4facfe]" title="Cyber Cyan"></button>
+                <button data-set-theme="synthwave" class="theme-swatch h-9 rounded-xl border-2 border-transparent flex items-center justify-center bg-gradient-to-tr from-[#ff007f] to-[#7928ca]" title="Synthwave Pink"></button>
+                <button data-set-theme="emerald" class="theme-swatch h-9 rounded-xl border-2 border-transparent flex items-center justify-center bg-gradient-to-tr from-[#00f5a0] to-[#00d9f5]" title="Emerald Matrix"></button>
+                <button data-set-theme="solar" class="theme-swatch h-9 rounded-xl border-2 border-transparent flex items-center justify-center bg-gradient-to-tr from-[#f6d365] to-[#fda085]" title="Solar Flare"></button>
+            </div>
+        </div>
+
+        <!-- Particle Density Slider -->
+        <div class="mb-4">
+            <div class="flex justify-between text-xs font-medium text-slate-300 mb-1.5">
+                <span>Particle Density</span>
+                <span id="density-value" class="text-gradient font-bold">75</span>
+            </div>
+            <input id="particle-density-slider" type="range" min="15" max="150" value="75"
+                class="w-full accent-cyan-400 cursor-pointer bg-slate-800 rounded-lg h-1.5">
+        </div>
+
+        <!-- Particle Speed Slider -->
+        <div class="mb-3">
+            <div class="flex justify-between text-xs font-medium text-slate-300 mb-1.5">
+                <span>Motion Velocity</span>
+                <span id="speed-value" class="text-gradient font-bold">1.0x</span>
+            </div>
+            <input id="particle-speed-slider" type="range" min="0.2" max="3.0" step="0.2" value="1.0"
+                class="w-full accent-cyan-400 cursor-pointer bg-slate-800 rounded-lg h-1.5">
+        </div>
+
+        <p class="text-[11px] text-slate-400 mt-3 border-t border-white/10 pt-2.5">
+            <i class="fa-solid fa-computer-mouse mr-1"></i> Move cursor or touch screen to interact with the particle web.
+        </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <!-- HERO SECTION -->
+        <section id="home" class="min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Column: Kinetic Typography & CTA -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-xs sm:text-sm font-medium text-slate-200 border border-white/10">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Ready for GitHub Pages Deployment</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight leading-[1.1]">
+                        Crafting Digital <br>
+                        <span class="text-gradient" id="typing-text">Experiences</span><span class="typing-cursor"></span>
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-lg md:text-xl max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Hi, I'm <strong class="text-white">Aarav Sharma</strong> — a Creative Frontend Developer & UI Motion Designer building high-performance web applications, interactive 3D interfaces, and smooth animations.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#projects"
+                            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-accent text-slate-950 font-bold text-base glow-btn flex items-center justify-center gap-2">
+                            <span>Explore Projects</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="#contact"
+                            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl glass-card text-white font-semibold text-base hover:bg-white/10 transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-paper-plane"></i>
+                            <span>Get In Touch</span>
+                        </a>
+                    </div>
+
+                    <!-- Quick Stats Row -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-white">25+</div>
+                            <div class="text-xs sm:text-sm text-slate-400">GitHub Repos</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-gradient">60 FPS</div>
+                            <div class="text-xs sm:text-sm text-slate-400">Smooth Motion</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-white">100%</div>
+                            <div class="text-xs sm:text-sm text-slate-400">Responsive UI</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive 3D Floating Code / Hologram Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="tilt-card float-slow w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden group">
+                        <!-- Top Window Controls -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            </div>
+                            <span class="text-xs font-mono text-slate-400">portfolio.config.js</span>
+                        </div>
+
+                        <!-- Animated Code Block -->
+                        <pre class="font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto text-slate-300"><code><span class="text-purple-400">const</span> <span class="text-sky-300">developer</span> = {
+  name: <span class="text-emerald-300">"Aarav Sharma"</span>,
+  role: <span class="text-emerald-300">"Creative Web Dev"</span>,
+  stack: [<span class="text-amber-300">"HTML5"</span>, <span class="text-amber-300">"Tailwind"</span>, <span class="text-amber-300">"Canvas"</span>],
+  animations: <span class="text-cyan-400">true</span>,
+  deployReady: <span class="text-emerald-300">"GitHub Pages"</span>
+};
+
+<span class="text-slate-500">// Hover or tilt this card!</span>
+<span class="text-sky-300">launchPortfolio</span>(developer);</code></pre>
+
+                        <!-- Interactive Pulse Footer inside Card -->
+                        <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-accent flex items-center justify-center text-slate-950 font-bold">
+                                    <i class="fa-solid fa-code"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-white">Zero Build Step</div>
+                                    <div class="text-xs text-slate-400">Single index.html file</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-xs font-mono text-gradient border border-white/10">v2.0</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PROJECTS SHOWCASE SECTION -->
+        <section id="projects" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <!-- Section Header -->
+                <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                    <span class="text-xs font-bold uppercase tracking-widest text-gradient">Featured Work</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-white mt-2">
+                        Interactive <span class="text-gradient">Projects</span>
+                    </h2>
+                    <p class="text-slate-400 mt-4 text-sm sm:text-base">
+                        Click on any project card below to inspect live architecture details, animation techniques, and source preview.
+                    </p>
+                </div>
+
+                <!-- Project Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Project 1 -->
+                    <article class="tilt-card reveal glass-card rounded-3xl overflow-hidden flex flex-col justify-between group cursor-pointer"
+                        onclick="openProjectModal(0)">
+                        <div>
+                            <!-- Visual Banner (SVG Art) -->
+                            <div class="h-48 w-full relative overflow-hidden bg-slate-900 flex items-center justify-center">
+                                <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/20 via-blue-600/20 to-purple-700/30 group-hover:scale-110 transition-transform duration-500"></div>
+                                <svg class="w-24 h-24 text-cyan-400 group-hover:rotate-12 transition-transform duration-500" viewBox="0 0 100 100" fill="none">
+                                    <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+                                    <circle cx="50" cy="50" r="22" stroke="currentColor" stroke-width="3"/>
+                                    <circle cx="50" cy="50" r="8" fill="currentColor"/>
+                                    <line x1="50" y1="4" x2="50" y2="20" stroke="currentColor" stroke-width="2"/>
+                                    <line x1="50" y1="80" x2="50" y2="96" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold bg-slate-950/70 text-cyan-300 border border-cyan-400/30">
+                                    WebGL / Canvas
+                                </span>
+                            </div>
+
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-xl text-white group-hover:text-cyan-300 transition-colors">
+                                    Nebula Particle Engine
+                                </h3>
+                                <p class="text-slate-400 text-sm mt-2.5 leading-relaxed">
+                                    A 60fps interactive constellation and gravity simulator built with HTML5 Canvas and custom vector physics.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/5">
+                            <div class="flex gap-2">
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">Canvas 2D</span>
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">Physics</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gradient flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                Preview <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </span>
+                        </div>
+                    </article>
+
+                    <!-- Project 2 -->
+                    <article class="tilt-card reveal glass-card rounded-3xl overflow-hidden flex flex-col justify-between group cursor-pointer"
+                        onclick="openProjectModal(1)">
+                        <div>
+                            <!-- Visual Banner (SVG Art) -->
+                            <div class="h-48 w-full relative overflow-hidden bg-slate-900 flex items-center justify-center">
+                                <div class="absolute inset-0 bg-gradient-to-br from-fuchsia-500/20 via-purple-600/20 to-indigo-700/30 group-hover:scale-110 transition-transform duration-500"></div>
+                                <svg class="w-24 h-24 text-fuchsia-400 group-hover:-rotate-12 transition-transform duration-500" viewBox="0 0 100 100" fill="none">
+                                    <rect x="18" y="22" width="64" height="56" rx="10" stroke="currentColor" stroke-width="2.5"/>
+                                    <path d="M30 62 L44 46 L56 55 L70 36" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="70" cy="36" r="4" fill="currentColor"/>
+                                </svg>
+                                <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold bg-slate-950/70 text-fuchsia-300 border border-fuchsia-400/30">
+                                    UI / Dashboard
+                                </span>
+                            </div>
+
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-xl text-white group-hover:text-fuchsia-300 transition-colors">
+                                    PulseCrypto Analytics
+                                </h3>
+                                <p class="text-slate-400 text-sm mt-2.5 leading-relaxed">
+                                    Real-time glassmorphic telemetry dashboard featuring animated SVG sparklines and live dark-mode theming.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/5">
+                            <div class="flex gap-2">
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">Tailwind</span>
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">SVG Charts</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gradient flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                Preview <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </span>
+                        </div>
+                    </article>
+
+                    <!-- Project 3 -->
+                    <article class="tilt-card reveal glass-card rounded-3xl overflow-hidden flex flex-col justify-between group cursor-pointer"
+                        onclick="openProjectModal(2)">
+                        <div>
+                            <!-- Visual Banner (SVG Art) -->
+                            <div class="h-48 w-full relative overflow-hidden bg-slate-900 flex items-center justify-center">
+                                <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/20 via-teal-600/20 to-cyan-700/30 group-hover:scale-110 transition-transform duration-500"></div>
+                                <svg class="w-24 h-24 text-emerald-400 group-hover:scale-110 transition-transform duration-500" viewBox="0 0 100 100" fill="none">
+                                    <polygon points="50,15 85,35 85,65 50,85 15,65 15,35" stroke="currentColor" stroke-width="2.5"/>
+                                    <polygon points="50,30 70,42 70,58 50,70 30,58 30,42" stroke="currentColor" stroke-width="2"/>
+                                    <circle cx="50" cy="50" r="5" fill="currentColor"/>
+                                </svg>
+                                <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold bg-slate-950/70 text-emerald-300 border border-emerald-400/30">
+                                    Audio Visualizer
+                                </span>
+                            </div>
+
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-xl text-white group-hover:text-emerald-300 transition-colors">
+                                    SynthWave Audio Reactive
+                                </h3>
+                                <p class="text-slate-400 text-sm mt-2.5 leading-relaxed">
+                                    Browser-based Web Audio API frequency spectrum visualizer with reactive geometric polygons and neon shaders.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/5">
+                            <div class="flex gap-2">
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">Web Audio</span>
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">Motion</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gradient flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                Preview <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </span>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SKILLS & TECH STACK SECTION -->
+        <section id="skills" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Column: Animated Progress Bars -->
+                <div class="lg:col-span-6 space-y-6 reveal">
+                    <span class="text-xs font-bold uppercase tracking-widest text-gradient">Core Capabilities</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">
+                        Interactive <span class="text-gradient">Tech Stack</span>
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                        Combining clean frontend architecture with hardware-accelerated CSS & JavaScript animations to deliver memorable user journeys.
+                    </p>
+
+                    <div class="space-y-5 pt-2" id="skills-container">
+                        <!-- Skill 1 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-2">
+                                <span class="text-white flex items-center gap-2"><i class="fa-brands fa-html5 text-orange-400"></i> HTML5 / Modern CSS3 / Tailwind</span>
+                                <span class="text-gradient font-bold">96%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden">
+                                <div class="skill-fill h-full rounded-full" data-width="96%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skill 2 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-2">
+                                <span class="text-white flex items-center gap-2"><i class="fa-brands fa-js text-yellow-400"></i> JavaScript (ES6+) & DOM Animation</span>
+                                <span class="text-gradient font-bold">92%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden">
+                                <div class="skill-fill h-full rounded-full" data-width="92%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skill 3 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-2">
+                                <span class="text-white flex items-center gap-2"><i class="fa-solid fa-cubes text-cyan-400"></i> Canvas 2D / WebGL / Three.js</span>
+                                <span class="text-gradient font-bold">85%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden">
+                                <div class="skill-fill h-full rounded-full" data-width="85%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skill 4 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-2">
+                                <span class="text-white flex items-center gap-2"><i class="fa-brands fa-git-alt text-rose-400"></i> Git & GitHub Pages CI/CD</span>
+                                <span class="text-gradient font-bold">94%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden">
+                                <div class="skill-fill h-full rounded-full" data-width="94%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Feature Cards -->
+                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5 reveal">
+                    <div class="glass-card p-6 rounded-3xl space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-accent flex items-center justify-center text-slate-950 text-xl font-bold">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white">60 FPS Physics</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Uses `requestAnimationFrame` and GPU transforms for silky smooth animations on both mobile and desktop.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-accent flex items-center justify-center text-slate-950 text-xl font-bold">
+                            <i class="fa-brands fa-github"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white">GitHub Ready</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Zero bundlers or Node modules required. Push `index.html` to any repository and turn on GitHub Pages.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-accent flex items-center justify-center text-slate-950 text-xl font-bold">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white">Touch Adaptive</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Responsive breakpoints and touch-friendly interactive controls tailored for phones, tablets, and desktops.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-accent flex items-center justify-center text-slate-950 text-xl font-bold">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white">Live Theming</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            CSS custom properties let visitors switch neon palettes and particle density in real time.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CONTACT & GITHUB DEPLOYMENT SECTION -->
+        <section id="contact" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto glass-card rounded-3xl p-8 sm:p-12 reveal relative overflow-hidden">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-gradient">Let's Collaborate</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">
+                        Start a <span class="text-gradient">Conversation</span>
+                    </h2>
+                    <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                        Have an idea for an interactive web experience or want to collaborate on GitHub? Drop a message below!
+                    </p>
+                </div>
+
+                <form id="contact-form" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Your Name</label>
+                            <input type="text" id="name" required placeholder="Rohan Verma"
+                                class="w-full px-4 py-3.5 rounded-xl bg-slate-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Email Address</label>
+                            <input type="email" id="email" required placeholder="rohan@example.com"
+                                class="w-full px-4 py-3.5 rounded-xl bg-slate-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="message" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Message</label>
+                        <textarea id="message" rows="4" required placeholder="Tell me about your project or idea..."
+                            class="w-full px-4 py-3.5 rounded-xl bg-slate-950/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"></textarea>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <button type="button" id="copy-email-btn"
+                            class="w-full sm:w-auto px-5 py-3 rounded-xl glass-card text-sm font-medium text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy Email: hello@devpulse.io</span>
+                        </button>
+
+                        <button type="submit"
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-accent text-slate-950 font-bold text-base glow-btn flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Send Message</span>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Inline Toast Notification Box (Replaces alert) -->
+                <div id="toast-message"
+                    class="hidden mt-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-sm text-center font-medium">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-10 px-4 sm:px-6 lg:px-8 text-center text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-white">DEV<span class="text-gradient">PULSE</span></span>
+                <span>&copy; 2026. Hosted on GitHub Pages.</span>
+            </div>
+            <div class="flex items-center gap-5 text-lg">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="hover:text-white transition"><i class="fa-brands fa-github"></i></a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="hover:text-white transition"><i class="fa-brands fa-linkedin"></i></a>
+                <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X Twitter" class="hover:text-white transition"><i class="fa-brands fa-x-twitter"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Project Preview Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-card max-w-xl w-full rounded-3xl p-6 sm:p-8 border border-white/15 relative animate-[fadeIn_0.25s_ease-out]">
+            <button id="close-modal-btn" aria-label="Close Modal"
+                class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <span id="modal-tag" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gradient">Category</span>
+            <h3 id="modal-title" class="font-display font-bold text-2xl sm:text-3xl text-white mt-3">Project Title</h3>
+            <p id="modal-desc" class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                Detailed project overview goes here.
+            </p>
+
+            <div class="mt-5 p-4 rounded-2xl bg-slate-950/70 border border-white/10">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Key Highlights</div>
+                <ul id="modal-highlights" class="space-y-1.5 text-sm text-slate-200 list-disc list-inside">
+                </ul>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-end">
+                <button id="modal-close-secondary"
+                    class="px-5 py-2.5 rounded-xl glass-card text-sm font-medium text-slate-300 hover:text-white">
+                    Close Preview
+                </button>
+                <a id="modal-repo-link" href="https://github.com" target="_blank" rel="noopener noreferrer"
+                    class="px-6 py-2.5 rounded-xl bg-gradient-accent text-slate-950 font-bold text-sm glow-btn flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-github"></i>
+                    <span>View on GitHub</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Interactive Scripts (Particle Engine, Typing Effect, 3D Tilt, Scroll Reveal, Modal) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* =========================================================
+               1. KINETIC TYPING HERO ANIMATION
+               ========================================================= */
+            const words = ["Experiences", "Animations", "Interfaces", "Web Apps"];
+            const typingElement = document.getElementById('typing-text');
+            let wordIndex = 0;
+            let charIndex = words[0].length;
+            let isDeleting = false;
+
+            function typeLoop() {
+                const currentWord = words[wordIndex];
+                if (isDeleting) {
+                    charIndex--;
+                    typingElement.textContent = currentWord.substring(0, charIndex);
+                } else {
+                    charIndex++;
+                    typingElement.textContent = currentWord.substring(0, charIndex);
+                }
+
+                let delay = isDeleting ? 65 : 120;
+
+                if (!isDeleting && charIndex === currentWord.length) {
+                    delay = 1800; // Pause when full word is typed
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    wordIndex = (wordIndex + 1) % words.length;
+                    delay = 350;
+                }
+
+                setTimeout(typeLoop, delay);
+            }
+            setTimeout(typeLoop, 1500);
+
+            /* =========================================================
+               2. INTERACTIVE PARTICLE CONSTELLATION CANVAS
+               ========================================================= */
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let particleCount = window.innerWidth < 640 ? 45 : 75;
+            let speedMultiplier = 1.0;
+            let accentColor = '#00f2fe';
+
+            const mouse = { x: null, y: null, radius: 140 };
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+            resizeCanvas();
+
+            // Track mouse and touch coordinates for particle interaction
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    mouse.x = e.touches[0].clientX;
+                    mouse.y = e.touches[0].clientY;
+                }
+            }, { passive: true });
+            window.addEventListener('mouseout', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2.2 + 0.8;
+                    this.baseVx = (Math.random() - 0.5) * 0.9;
+                    this.baseVy = (Math.random() - 0.5) * 0.9;
+                }
+                update() {
+                    this.x += this.baseVx * speedMultiplier;
+                    this.y += this.baseVy * speedMultiplier;
+
+                    // Wrap seamlessly around screen edges
+                    if (this.x < 0) this.x = canvas.width;
+                    if (this.x > canvas.width) this.x = 0;
+                    if (this.y < 0) this.y = canvas.height;
+                    if (this.y > canvas.height) this.y = 0;
+
+                    // Gentle repulsion near pointer
+                    if (mouse.x !== null && mouse.y !== null) {
+                        const dx = this.x - mouse.x;
+                        const dy = this.y - mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < mouse.radius && dist > 0) {
+                            const force = (mouse.radius - dist) / mouse.radius;
+                            this.x += (dx / dist) * force * 2.2;
+                            this.y += (dy / dist) * force * 2.2;
+                        }
+                    }
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = accentColor;
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function connectParticles() {
+                const maxDistance = 125;
+                for (let a = 0; a < particles.length; a++) {
+                    for (let b = a + 1; b < particles.length; b++) {
+                        const dx = particles[a].x - particles[b].x;
+                        const dy = particles[a].y - particles[b].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < maxDistance) {
+                            const opacity = 1 - dist / maxDistance;
+                            ctx.strokeStyle = hexToRgba(accentColor, opacity * 0.28);
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function hexToRgba(hex, alpha) {
+                const cleanHex = hex.replace('#', '');
+                const bigint = parseInt(cleanHex, 16);
+                const r = (bigint >> 16) & 255;
+                const g = (bigint >> 8) & 255;
+                const b = bigint & 255;
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+                connectParticles();
+                requestAnimationFrame(animateParticles);
+            }
+
+            initParticles();
+            animateParticles();
+
+            /* =========================================================
+               3. LIVE FX STUDIO CONTROLS (THEME, DENSITY, VELOCITY)
+               ========================================================= */
+            const studioBtn = document.getElementById('toggle-studio-btn');
+            const studioPanel = document.getElementById('fx-studio-panel');
+            const closeStudioBtn = document.getElementById('close-studio-btn');
+            const densitySlider = document.getElementById('particle-density-slider');
+            const densityValue = document.getElementById('density-value');
+            const speedSlider = document.getElementById('particle-speed-slider');
+            const speedValue = document.getElementById('speed-value');
+            const themeSwatches = document.querySelectorAll('.theme-swatch');
+
+            const themeHexMap = {
+                cyber: '#00f2fe',
+                synthwave: '#ff007f',
+                emerald: '#00f5a0',
+                solar: '#f6d365'
+            };
+
+            // Initialize slider UI to match responsive particleCount
+            densitySlider.value = particleCount;
+            densityValue.textContent = particleCount;
+
+            function toggleStudio() {
+                const isClosed = studioPanel.classList.contains('pointer-events-none');
+                if (isClosed) {
+                    studioPanel.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+                    studioPanel.classList.add('opacity-100', 'scale-100');
+                } else {
+                    studioPanel.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+                    studioPanel.classList.remove('opacity-100', 'scale-100');
+                }
+            }
+
+            studioBtn.addEventListener('click', toggleStudio);
+            closeStudioBtn.addEventListener('click', toggleStudio);
+
+            themeSwatches.forEach(swatch => {
+                swatch.addEventListener('click', () => {
+                    const selectedTheme = swatch.getAttribute('data-set-theme');
+                    document.body.setAttribute('data-theme', selectedTheme);
+                    accentColor = themeHexMap[selectedTheme] || '#00f2fe';
+
+                    themeSwatches.forEach(s => s.classList.replace('border-white', 'border-transparent'));
+                    swatch.classList.replace('border-transparent', 'border-white');
+                });
+            });
+
+            densitySlider.addEventListener('input', (e) => {
+                particleCount = parseInt(e.target.value, 10);
+                densityValue.textContent = particleCount;
+                initParticles();
+            });
+
+            speedSlider.addEventListener('input', (e) => {
+                speedMultiplier = parseFloat(e.target.value);
+                speedValue.textContent = `${speedMultiplier.toFixed(1)}x`;
+            });
+
+            /* =========================================================
+               4. 3D TILT CARD MICRO-INTERACTION
+               ========================================================= */
+            const tiltCards = document.querySelectorAll('.tilt-card');
+            tiltCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -6;
+                    const rotateY = ((x - centerX) / centerX) * 6;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+
+            /* =========================================================
+               5. SCROLL REVEAL & ANIMATED SKILL BARS (INTERSECTION OBSERVER)
+               ========================================================= */
+            const revealElements = document.querySelectorAll('.reveal');
+            const skillFills = document.querySelectorAll('.skill-fill');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+
+                        // Trigger skill bars when skills section enters viewport
+                        if (entry.target.querySelector('#skills-container')) {
+                            skillFills.forEach(bar => {
+                                bar.style.width = bar.getAttribute('data-width');
+                            });
+                        }
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            revealElements.forEach(el => observer.observe(el));
+
+            /* =========================================================
+               6. MOBILE MENU NAVIGATION TOGGLE
+               ========================================================= */
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            /* =========================================================
+               7. PROJECT MODAL PREVIEW LOGIC
+               ========================================================= */
+            const projectData = [
+                {
+                    tag: "WebGL / HTML5 Canvas",
+                    title: "Nebula Particle Engine",
+                    desc: "An interactive particle simulation engine written in vanilla JavaScript. Supports dynamic pointer attraction, constellation line rendering, and live physics sliders with zero external dependencies.",
+                    highlights: [
+                        "60 FPS performance with spatial distance checks",
+                        "Touch and mouse pointer repulsion physics",
+                        "Deployable as a single static HTML file on GitHub Pages"
+                    ],
+                    repo: "https://github.com"
+                },
+                {
+                    tag: "UI / Glassmorphism Dashboard",
+                    title: "PulseCrypto Analytics",
+                    desc: "A sleek dark-mode financial and telemetry interface crafted with Tailwind CSS, animated SVG paths, and real-time CSS variable theme switching.",
+                    highlights: [
+                        "Responsive grid architecture across mobile & 4K monitors",
+                        "Smooth cubic-bezier transitions and hover micro-interactions",
+                        "Accessible contrast ratios and keyboard navigation"
+                    ],
+                    repo: "https://github.com"
+                },
+                {
+                    tag: "Web Audio API / Motion",
+                    title: "SynthWave Audio Reactive",
+                    desc: "Real-time audio frequency analyzer that converts microphone or oscillator waveforms into pulsing geometric neon rings.",
+                    highlights: [
+                        "Uses native browser Web Audio AnalyserNode",
+                        "Zero-latency canvas frame synchronization",
+                        "Customizable color palettes and beat sensitivity"
+                    ],
+                    repo: "https://github.com"
+                }
+            ];
+
+            const modal = document.getElementById('project-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const closeModalSecondary = document.getElementById('modal-close-secondary');
+
+            window.openProjectModal = function(index) {
+                const project = projectData[index];
+                if (!project) return;
+
+                document.getElementById('modal-tag').textContent = project.tag;
+                document.getElementById('modal-title').textContent = project.title;
+                document.getElementById('modal-desc').textContent = project.desc;
+                document.getElementById('modal-repo-link').href = project.repo;
+
+                const highlightsList = document.getElementById('modal-highlights');
+                highlightsList.innerHTML = '';
+                project.highlights.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    highlightsList.appendChild(li);
+                });
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            function closeProjectModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            closeModalBtn.addEventListener('click', closeProjectModal);
+            closeModalSecondary.addEventListener('click', closeProjectModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeProjectModal();
+            });
+
+            /* =========================================================
+               8. INTERACTIVE CONTACT FORM & CLIPBOARD COPY
+               ========================================================= */
+            const contactForm = document.getElementById('contact-form');
+            const toastMessage = document.getElementById('toast-message');
+            const copyEmailBtn = document.getElementById('copy-email-btn');
+
+            function showToast(text) {
+                toastMessage.textContent = text;
+                toastMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    toastMessage.classList.add('hidden');
+                }, 4000);
+            }
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nameInput = document.getElementById('name').value.trim();
+                showToast(`Thanks ${nameInput || 'there'}! Your message has been received.`);
+                contactForm.reset();
+            });
+
+            copyEmailBtn.addEventListener('click', () => {
+                const tempInput = document.createElement('input');
+                tempInput.value = 'hello@devpulse.io';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Email address copied to clipboard: hello@devpulse.io');
+                } catch (err) {
+                    showToast('Email: hello@devpulse.io');
+                }
+                document.body.removeChild(tempInput);
+            });
+        });
+    </script>
+</body>
+</html>
+```
