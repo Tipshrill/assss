@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User & Admin Portal</title>
+  <title>Firebase User & Admin Login</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0;
+      background: #f0f2f5;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      background: #f4f6f8;
+      height: 100vh;
+      margin: 0;
     }
     .card {
       background: #ffffff;
@@ -25,7 +25,7 @@
     .tabs {
       display: flex;
       margin-bottom: 1.5rem;
-      border-bottom: 2px solid #eee;
+      border-bottom: 2px solid #e5e7eb;
     }
     .tab {
       flex: 1;
@@ -33,20 +33,19 @@
       padding: 0.75rem;
       cursor: pointer;
       font-weight: 600;
-      color: #666;
+      color: #6b7280;
     }
     .tab.active {
       color: #2563eb;
       border-bottom: 2px solid #2563eb;
       margin-bottom: -2px;
     }
-    h2 { margin-top: 0; font-size: 1.25rem; color: #111; }
     .form-group { margin-bottom: 1rem; }
-    label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; color: #333; }
+    label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; color: #374151; }
     input {
       width: 100%;
       padding: 0.65rem;
-      border: 1px solid #ccc;
+      border: 1px solid #d1d5db;
       border-radius: 6px;
       font-size: 1rem;
     }
@@ -67,22 +66,32 @@
       margin-top: 1rem;
       font-size: 0.9rem;
       text-align: center;
+      color: #dc2626;
     }
-    .error { color: #dc2626; }
-    .success { color: #16a34a; }
+    .dashboard { display: none; text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .badge.admin { background: #fee2e2; color: #991b1b; }
+    .badge.user { background: #dbeafe; color: #1e40af; }
   </style>
 </head>
 <body>
 
-  <div class="card">
+  <!-- Login Container -->
+  <div class="card" id="auth-box">
     <div class="tabs">
-      <div class="tab active" id="userTab" onclick="switchRole('user')">User Login</div>
-      <div class="tab" id="adminTab" onclick="switchRole('admin')">Admin Login</div>
+      <div class="tab active" id="tab-user" onclick="switchRole('user')">User Login</div>
+      <div class="tab" id="tab-admin" onclick="switchRole('admin')">Admin Login</div>
     </div>
 
-    <h2 id="formTitle">User Sign In</h2>
-
-    <form id="loginForm">
+    <form id="login-form">
       <div class="form-group">
         <label for="email">Email Address</label>
         <input type="email" id="email" required placeholder="you@example.com">
@@ -91,11 +100,31 @@
         <label for="password">Password</label>
         <input type="password" id="password" required placeholder="••••••••">
       </div>
-      <button type="submit" id="submitBtn">Sign In as User</button>
+      <button type="submit" id="submit-btn">Sign In as User</button>
     </form>
-
     <div id="message"></div>
   </div>
+
+  <!-- Logged-in View (Simulates Redirect) -->
+  <div class="card dashboard" id="dashboard-box">
+    <span class="badge" id="role-badge"></span>
+    <h2 id="welcome-title">Welcome</h2>
+    <p id="user-email" style="color: #4b5563; font-size: 0.9rem;"></p>
+    <button onclick="logout()" style="background: #4b5563;">Logout</button>
+  </div>
+
+  <!-- UI Tab Switcher Script -->
+  <script>
+    let selectedPortal = 'user';
+    function switchRole(role) {
+      selectedPortal = role;
+      document.getElementById('tab-user').classList.toggle('active', role === 'user');
+      document.getElementById('tab-admin').classList.toggle('active', role === 'admin');
+      document.getElementById('submit-btn').textContent = 
+        role === 'admin' ? 'Sign In as Admin' : 'Sign In as User';
+      document.getElementById('message').textContent = '';
+    }
+  </script>
 
   <!-- Firebase Modular SDK (v10+) -->
   <script type="module">
@@ -103,7 +132,7 @@
     import { getAuth, signInWithEmailAndPassword, signOut } from "https://gstatic.com";
     import { getFirestore, doc, getDoc } from "https://gstatic.com";
 
-    // 1. REPLACE WITH YOUR FIREBASE PROJECT CONFIG
+    // TODO: Replace with your actual Firebase project configuration
     const firebaseConfig = {
   apiKey: "AIzaSyDiFqhIR2JbIYRBPEz_iVeTnxpp2i-pmqg",
   authDomain: "demoapp-1b582.firebaseapp.com",
@@ -115,69 +144,67 @@
   measurementId: "G-45VZM7DNFW"
 };
 
-    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let selectedRole = "user";
+    const loginForm = document.getElementById('login-form');
+    const messageEl = document.getElementById('message');
 
-    // Expose tab switcher to global scope
-    window.switchRole = (role) => {
-      selectedRole = role;
-      document.getElementById("userTab").classList.toggle("active", role === "user");
-      document.getElementById("adminTab").classList.toggle("active", role === "admin");
-      document.getElementById("formTitle").textContent = role === "admin" ? "Admin Sign In" : "User Sign In";
-      document.getElementById("submitBtn").textContent = role === "admin" ? "Sign In as Admin" : "Sign In as User";
-      document.getElementById("message").textContent = "";
-    };
-
-    // Handle Form Submission
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const msgEl = document.getElementById("message");
+      messageEl.style.color = '#2563eb';
+      messageEl.textContent = 'Authenticating...';
 
-      msgEl.className = "";
-      msgEl.textContent = "Verifying credentials...";
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
 
       try {
-        // Step 1: Authenticate with Firebase Auth
+        // 1. Authenticate credentials with Firebase Auth
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        const uid = userCredential.user.uid;
+        const user = userCredential.user;
 
-        // Step 2: Check user role in Firestore ("users" collection)
-        const userDocRef = doc(db, "users", uid);
-        const userSnap = await getDoc(userDocRef);
+        // 2. Fetch user's role from Firestore ('users/{uid}')
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
 
-        if (!userSnap.exists()) {
+        const actualRole = userDoc.exists() ? userDoc.data().role : 'user';
+
+        // 3. Verify portal access
+        if (selectedPortal === 'admin' && actualRole !== 'admin') {
           await signOut(auth);
-          throw new Error("Account role not configured in database.");
+          throw new Error("Access Denied: You do not have admin privileges.");
         }
 
-        const userData = userSnap.data();
-
-        // Step 3: Verify role matches the selected login tab
-        if (userData.role !== selectedRole) {
-          await signOut(auth);
-          throw new Error(`Access denied. You do not have ${selectedRole} privileges.`);
-        }
-
-        msgEl.className = "success";
-        msgEl.textContent = `Success! Redirecting to ${selectedRole} dashboard...`;
-
-        // Step 4: Redirect based on role
-        setTimeout(() => {
-          window.location.href = selectedRole === "admin" ? "admin-dashboard.html" : "user-dashboard.html";
-        }, 1000);
+        // 4. Success - Show Dashboard (or use window.location.href = 'admin.html')
+        showDashboard(user.email, actualRole);
 
       } catch (error) {
-        msgEl.className = "error";
-        msgEl.textContent = error.message;
+        messageEl.style.color = '#dc2626';
+        messageEl.textContent = error.message.replace('Firebase: ', '');
       }
     });
-  </script>
 
+    function showDashboard(email, role) {
+      document.getElementById('auth-box').style.display = 'none';
+      document.getElementById('dashboard-box').style.display = 'block';
+      
+      const badge = document.getElementById('role-badge');
+      badge.textContent = role;
+      badge.className = `badge ${role}`;
+      
+      document.getElementById('welcome-title').textContent = 
+        role === 'admin' ? 'Admin Control Panel' : 'User Dashboard';
+      document.getElementById('user-email').textContent = `Logged in as: ${email}`;
+    }
+
+    window.logout = async () => {
+      await signOut(auth);
+      document.getElementById('dashboard-box').style.display = 'none';
+      document.getElementById('auth-box').style.display = 'block';
+      loginForm.reset();
+      messageEl.textContent = '';
+    };
+  </script>
 </body>
 </html>
